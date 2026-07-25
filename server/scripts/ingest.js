@@ -10,7 +10,11 @@ const path = require('path');
 const { Pool } = require('pg');
 const readline = require('readline');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+  connectionTimeoutMillis: 30000,
+});
 const DATA_PATH = process.env.DATA_PATH
   ? path.resolve(__dirname, '..', process.env.DATA_PATH)
   : path.resolve(__dirname, '../../../sap-order-to-cash-dataset/sap-o2c-data');
