@@ -1,6 +1,13 @@
 const { processQuery, processQueryStream } = require('../services/llmService');
 const logger = require('../utils/logger');
 
+// Visitors get a short, clear message; the full error stays in the server logs.
+function publicMessage(err) {
+  return err.status === 429 || /\b429\b/.test(err.message)
+    ? 'The AI has reached its free usage limit. Please try again in a minute.'
+    : 'The AI could not answer just now. Please try again.';
+}
+
 // ── Regular (non-streaming) endpoint — kept for compatibility ─────────────
 async function handleQuery(req, res) {
   try {
@@ -15,7 +22,7 @@ async function handleQuery(req, res) {
     res.json(result);
   } catch (err) {
     logger.error('Query controller error:', err);
-    res.status(500).json({ error: 'Query processing failed', message: err.message });
+    res.status(500).json({ error: 'Query processing failed', message: publicMessage(err) });
   }
 }
 
@@ -60,7 +67,7 @@ async function handleQueryStream(req, res) {
     res.end();
   } catch (err) {
     logger.error('Stream query error:', err);
-    send('error', { message: err.message });
+    send('error', { message: publicMessage(err) });
     res.end();
   }
 }

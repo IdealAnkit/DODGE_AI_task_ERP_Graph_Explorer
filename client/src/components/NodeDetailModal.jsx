@@ -44,11 +44,11 @@ function SalesOrderDetail({ data }) {
         <Field label="Sales Order" value={data.id} mono />
         <Field label="Order Type" value={val(data.orderType)} />
         <Field label="Customer" value={data.soldToParty} mono />
-        <Field label="Customer Name" value={val(data.customerName)} />
+        <Field label="Customer Name" value={val(data.customer_name)} />
         <Field label="Requested Delivery" value={formatDate(data.requestedDeliveryDate)} />
         <Field label="Created" value={formatDate(data.creationDate)} />
         <Field label="Incoterms" value={val(data.incoterms)} />
-        <Field label="Item Count" value={data.itemCount} />
+        <Field label="Item Count" value={data.items?.length} />
         <Field label="Delivery Block" value={data.deliveryBlock || 'None'} />
         <Field label="Billing Block" value={data.billingBlock || 'None'} />
       </div>
@@ -128,7 +128,7 @@ function BillingDetail({ data }) {
         <Field label="Billing Document" value={data.id} mono />
         <Field label="Type" value={val(data.documentType)} />
         <Field label="Customer" value={val(data.soldToParty)} mono />
-        <Field label="Customer Name" value={val(data.customerName)} />
+        <Field label="Customer Name" value={val(data.customer_name)} />
         <Field label="Total Net Amount" value={formatCurrency(data.totalNetAmount, data.currency)} />
         <Field label="Accounting Doc" value={val(data.accountingDocument)} mono />
         <Field label="Created" value={formatDate(data.creationDate)} />
@@ -204,16 +204,16 @@ function CustomerDetail({ data }) {
 }
 
 function GenericDetail({ data }) {
-  const skip = ['type', 'rfNodeId', 'onNodeClick', 'highlighted', 'id'];
+  const skip = ['type', 'nodeType', 'label', 'rfNodeId', 'id'];
   return (
     <div className="detail-grid">
       {Object.entries(data)
-        .filter(([k]) => !skip.includes(k) && data[k] !== null && data[k] !== undefined)
+        .filter(([k, v]) => !skip.includes(k) && v !== '' && ['string', 'number'].includes(typeof v))
         .map(([k, v]) => (
           <Field
             key={k}
             label={k.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ')}
-            value={v instanceof Date ? formatDate(v) : String(v)}
+            value={/date$/i.test(k) ? formatDate(v) : /amount$/i.test(k) ? formatCurrency(v, data.currency) : String(v)}
           />
         ))}
     </div>

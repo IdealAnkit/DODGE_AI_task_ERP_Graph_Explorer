@@ -52,7 +52,13 @@ export default function App() {
   }, [sendMessage, handleHighlight]);
 
   const modalNode = detailData
-    ? { ...detailData, type: selectedNode?.nodeType, label: selectedNode?.label }
+    ? {
+        ...selectedNode,
+        // Journal entries and payments come back as lists; the node already has their totals.
+        ...(Array.isArray(detailData) ? {} : detailData),
+        type: selectedNode?.nodeType,
+        label: selectedNode?.label,
+      }
     : selectedNode
     ? { ...selectedNode, type: selectedNode.nodeType }
     : null;

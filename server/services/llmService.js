@@ -45,6 +45,12 @@ DATABASE SCHEMA (PostgreSQL):
       clearing_date, clearing_accounting_document, amount_in_transaction_currency,
       transaction_currency, invoice_reference, sales_document, posting_date, gl_account)
 
+COLUMN TYPES:
+- is_blocked, is_cancelled and is_marked_for_deletion are BOOLEAN: compare them with true or false, never with '' or 'X'
+- *_date and created_at columns are dates: compare them with dates or NULL, never with ''
+- document numbers, customer, product, plant and fiscal_year are text: quote them
+- amounts and quantities are NUMERIC
+
 KEY RELATIONSHIPS:
 - sales_orders.sold_to_party → customers.customer
 - delivery_items.reference_sales_order → sales_orders.sales_order
@@ -109,6 +115,34 @@ function sanitizeSql(sql) {
     if (upper.includes(d)) throw new Error(`Unsafe SQL operation detected: ${d}`);
   }
   return sql;
+}
+
+async function runSql(rawSql) {
+  const sql = sanitizeSql(rawSql);
+  logger.info(`Executing SQL: ${String(sql).substring(0, 200)}`);
+  const { rows } = await pool.query(sql);
+  logger.info(`SQL returned ${rows.length} rows`);
+  return { sql, rows };
+}
+
+// If the first SQL fails, show the model the error and let it correct itself once.
+async function runSqlWithRetry(model, contents, parsed) {
+  try {
+    return await runSql(parsed.sql);
+  } catch (err) {
+    logger.info(`SQL failed, asking for a correction: ${err.message}`);
+    const response = await model.generateContent({
+      systemInstruction: SYSTEM_PROMPT,
+      contents: [
+        ...contents,
+        { role: 'model', parts: [{ text: JSON.stringify(parsed) }] },
+        { role: 'user', parts: [{ text: `That SQL failed with this error: ${err.message}\nReply with corrected JSON in the same format.` }] },
+      ],
+    });
+    const fixed = extractJsonResponse(response.response.text().trim());
+    if (!fixed?.sql) throw err;
+    return runSql(fixed.sql);
+  }
 }
 
 // ── Node Highlight Extraction ──────────────────────────────────────────────
@@ -201,11 +235,7 @@ async function processQuery(userQuery, conversationHistory = []) {
   // ── Step 2: Execute SQL ───────────────────────────────────────────────────
   let sql, rows;
   try {
-    sql = sanitizeSql(parsed.sql);
-    logger.info(`Executing SQL: ${sql.substring(0, 200)}`);
-    const result = await pool.query(sql);
-    rows = result.rows;
-    logger.info(`SQL returned ${rows.length} rows`);
+    ({ sql, rows } = await runSqlWithRetry(model, sqlContents, parsed));
   } catch (err) {
     logger.error('SQL execution error:', err.message);
     return { type: 'error', answer: `SQL error: ${err.message}. Try rephrasing.`, sql: parsed.sql, data: null, highlightedNodes: [] };
@@ -278,10 +308,7 @@ async function processQueryStream(userQuery, conversationHistory = [], onChunk) 
   // Step 2: Execute SQL
   let sql, rows;
   try {
-    sql = sanitizeSql(parsed.sql);
-    const result = await pool.query(sql);
-    rows = result.rows;
-    logger.info(`SQL returned ${rows.length} rows`);
+    ({ sql, rows } = await runSqlWithRetry(model, sqlContents, parsed));
   } catch (err) {
     const msg = `SQL error: ${err.message}. Try rephrasing.`;
     onChunk(msg);

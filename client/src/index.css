@@ -998,3 +998,14 @@ body {
   color: var(--danger);
   background: rgba(248, 81, 73, 0.08);
 }
+
+/* ── Phones and small tablets: graph on top, chat below ── */
+@media (max-width: 768px) {
+  .app-layout { flex-direction: column; height: 100dvh; }
+  .graph-panel { flex: 1 1 46%; min-height: 0; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .chat-panel { flex: 1 1 54%; min-height: 0; width: 100%; border-left: none; }
+  .app-header { padding: 8px 12px; gap: 8px; }
+  .app-badge, .graph-legend, .graph-inner-controls, .react-flow__minimap { display: none; }
+  .graph-controls { bottom: 8px; left: 8px; }
+  .graph-stats { padding: 4px 8px; }
+}
