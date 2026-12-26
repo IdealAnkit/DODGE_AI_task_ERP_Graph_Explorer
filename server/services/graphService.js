@@ -463,6 +463,7 @@ async function findBrokenFlows() {
       FROM sales_orders so
       JOIN delivery_items di ON di.reference_sales_order = so.sales_order
       JOIN deliveries d ON d.delivery_document = di.delivery_document
+      LEFT JOIN customers c ON c.customer = so.sold_to_party
       LEFT JOIN billing_items bi ON bi.reference_delivery_doc = di.delivery_document
       WHERE bi.billing_document IS NULL
       LIMIT 50
