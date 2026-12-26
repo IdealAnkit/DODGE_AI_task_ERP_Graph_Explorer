@@ -7,14 +7,14 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Gemini AI](https://img.shields.io/badge/Gemini_2.5_Flash-AI-8E75B2?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Gemini AI](https://img.shields.io/badge/Gemini_3.5_Flash--Lite-AI-8E75B2?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5+-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Express](https://img.shields.io/badge/Express.js-4+-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 
 <br/>
 
 ### 🌐 **Live Demo:** [https://dodge-ai-task-erp-graph-explorer.vercel.app](https://dodge-ai-task-erp-graph-explorer.vercel.app)
-*Backend deployed on Render with Render Internal PostgreSQL for robust network reliability.*
+*Site and API run together on Vercel, with a Neon PostgreSQL database.*
 
 <br/>
 
@@ -130,7 +130,7 @@ In real-world enterprise systems, data is scattered across dozens of tables — 
 ### 🎯 **What Makes This Special?**
 
 - 🔗 **580+ interconnected nodes** from real SAP O2C data
-- 🧠 **Gemini 2.5 Flash** translates English → SQL → English
+- 🧠 **Gemini 3.5 Flash-Lite** translates English → SQL → English
 - 📡 **Real-time streaming** — watch answers appear token by token
 - 💬 **Conversation memory** — ask follow-up questions naturally
 - 🔍 **Click any node** → highlights all connected neighbors
@@ -372,7 +372,7 @@ erDiagram
 sequenceDiagram
     participant U as 👤 User
     participant G as 🛡️ Guardrails
-    participant L as 🧠 Gemini 2.5 Flash
+    participant L as 🧠 Gemini 3.5 Flash-Lite
     participant DB as 🐘 PostgreSQL
     participant S as 📡 SSE Stream
 
@@ -710,7 +710,7 @@ Response 200:
 | **Node.js + Express** | Async I/O, non-blocking streaming, fast setup | 18+ / 4+ |
 | **PostgreSQL** | Relational data model native to SAP, SQL = LLM-native | 15+ |
 | **React Flow** | Best-in-class graph canvas, handles 500+ nodes | 11+ |
-| **Gemini 2.5 Flash** | Free tier, fast inference, strong SQL generation | v1alpha |
+| **Gemini 3.5 Flash-Lite** | Free tier, fast inference, strong SQL generation | v1alpha |
 | **SSE > WebSocket** | HTTP-native streaming, no handshake overhead | Native |
 | **Vanilla CSS** | Full control over dark theme, no Tailwind overhead | Native |
 | **Winston** | Structured logging with file + console transport | 3+ |
@@ -726,11 +726,11 @@ Response 200:
 
 **Cause:** Old model name or wrong API version in the SDK.
 
-**Fix:** Use `gemini-2.5-flash` with the `v1alpha` API override:
+**Fix:** Use `gemini-3.5-flash-lite` with the `v1alpha` API override:
 ```javascript
 // server/services/llmService.js
 const model = genAI.getGenerativeModel(
-  { model: 'gemini-2.5-flash' },
+  { model: 'gemini-3.5-flash-lite' },
   { apiVersion: 'v1alpha' }  // ← MUST be 2nd argument
 );
 ```
@@ -838,7 +838,7 @@ graph TB
     end
 
     subgraph AI["🤖 Google AI"]
-        G25["Gemini 2.5 Flash\nv1alpha API\nNL→SQL + Streaming"]
+        G25["Gemini 3.5 Flash-Lite\nv1alpha API\nNL→SQL + Streaming"]
     end
 
     UC -->|POST /query/stream| QS
@@ -972,7 +972,7 @@ graph TB
 <details>
 <summary><b>Q: How does conversation memory affect API costs?</b></summary>
 
-**A:** Each query sends up to 8 previous turns as extra tokens. Since Gemini 2.5 Flash is on the free tier with very generous limits, this has no direct cost. If you upgrade to paid, trimming history to 4 turns is a good balance between context and token usage.
+**A:** Each query sends up to 8 previous turns as extra tokens. Since Gemini 3.5 Flash-Lite is on the free tier with very generous limits, this has no direct cost. If you upgrade to paid, trimming history to 4 turns is a good balance between context and token usage.
 
 </details>
 
@@ -1039,7 +1039,7 @@ graph TB
 <td align="center">
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg" width="60"/><br>
 <b>🤖 Google AI</b><br>
-<sub>Gemini 2.5 Flash API</sub>
+<sub>Gemini 3.5 Flash-Lite API</sub>
 </td>
 <td align="center">
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" width="60"/><br>

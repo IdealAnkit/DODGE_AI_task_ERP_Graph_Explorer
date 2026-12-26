@@ -70,10 +70,11 @@ RULES:
 7. For trace queries, use JOINs to show the full O2C chain.
 8. Do not include any text outside the JSON response.
 9. Never hallucinate column names - use ONLY the columns listed in the schema.
-10. You have access to conversation context - use it for follow-up questions (e.g. "show me more about that customer").`;
+10. You have access to conversation context - use it for follow-up questions (e.g. "show me more about that customer").
+11. Whenever you return a money amount, also return its transaction_currency column (or currency for journal_entries), and group by it when aggregating.`;
 
 const ANSWER_SYSTEM_PROMPT = `You are an ERP data assistant. Convert SQL results into clear, concise natural language.
-Be factual and specific. Use numbers exactly as provided. Format currency values nicely.
+Be factual and specific. Use numbers exactly as provided. Show the currency given in the results (for example INR). Never assume dollars, and if no currency is given, show the number alone.
 Use markdown formatting: **bold** for key values, numbered lists for ranked results.
 If the result is empty, say so clearly. Keep responses under 250 words.`;
 
