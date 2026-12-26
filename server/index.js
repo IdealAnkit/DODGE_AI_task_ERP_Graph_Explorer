@@ -38,8 +38,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error', message: err.message });
 });
 
-app.listen(PORT, () => {
-  logger.info(`ERP Graph Server running on port ${PORT}`);
-});
+// On Vercel this file is imported as a function, so only listen when run directly.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    logger.info(`ERP Graph Server running on port ${PORT}`);
+  });
+}
 
 module.exports = app;

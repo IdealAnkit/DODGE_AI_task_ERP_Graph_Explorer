@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { API_BASE } from '../apiBase';
 
 let msgIdCounter = 1;
 const newId = () => `msg_${msgIdCounter++}`;
@@ -31,7 +32,6 @@ export function useChat() {
     setMessages(prev => [...prev, assistantMsg]);
 
     try {
-      const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
       const response = await fetch(`${API_BASE}/query/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
