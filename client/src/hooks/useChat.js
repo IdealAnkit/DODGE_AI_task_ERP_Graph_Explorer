@@ -47,6 +47,7 @@ export function useChat() {
       const decoder = new TextDecoder();
       let   buffer  = '';
       let   fullText = '';
+      let   event = null; // kept across reads: an event and its data can arrive separately
 
       // Parse SSE stream
       while (true) {
@@ -57,7 +58,6 @@ export function useChat() {
         const lines = buffer.split('\n');
         buffer = lines.pop(); // keep incomplete line in buffer
 
-        let event = null;
         for (const line of lines) {
           if (line.startsWith('event: ')) {
             event = line.slice(7).trim();

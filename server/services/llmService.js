@@ -10,6 +10,7 @@ const pool = require('../db/pool');
 const logger = require('../utils/logger');
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const PREVIEW_REQUEST_OPTIONS = { apiVersion: 'v1alpha' };
 
 // ── Schema Context ─────────────────────────────────────────────────────────
@@ -173,7 +174,7 @@ async function processQuery(userQuery, conversationHistory = []) {
   }
 
   const model = genAI.getGenerativeModel(
-    { model: 'gemini-2.5-flash' },
+    { model: MODEL },
     PREVIEW_REQUEST_OPTIONS
   );
 
@@ -250,7 +251,7 @@ async function processQueryStream(userQuery, conversationHistory = [], onChunk) 
   }
 
   const model = genAI.getGenerativeModel(
-    { model: 'gemini-2.5-flash' },
+    { model: MODEL },
     PREVIEW_REQUEST_OPTIONS
   );
 

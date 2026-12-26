@@ -9,10 +9,11 @@ const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
 const readline = require('readline');
+const sslFor = require('../db/ssl');
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: sslFor(process.env.DATABASE_URL),
   connectionTimeoutMillis: 30000,
 });
 const DATA_PATH = process.env.DATA_PATH
